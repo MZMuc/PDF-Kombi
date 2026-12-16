@@ -163,7 +163,10 @@ function startDrag(event, li) {
   window.addEventListener('pointercancel', onUp);
 }
 
-function renderTargetInfo() {
+let targetInfoRun = 0;
+
+async function renderTargetInfo() {
+  const run = ++targetInfoRun;
   const info = $('#target-info');
   if (state.files.length < 2) {
     info.textContent = state.files.length === 1 ? t('needTwo') : '';
@@ -171,10 +174,20 @@ function renderTargetInfo() {
   }
   const name = outputBaseName(state.files[0].path, suffix());
   let dir;
-  if (mode() === 'fixed') dir = state.settings.fixedDir || t('dirFixed');
-  else if (mode() === 'last') dir = state.settings.lastDir || state.files[0].dir;
-  else dir = state.files[0].dir;
+  let check = null; // a saved folder that must still exist
+  if (mode() === 'fixed') {
+    dir = state.settings.fixedDir || t('dirFixed');
+    check = state.settings.fixedDir;
+  } else if (mode() === 'last' && state.settings.lastDir) {
+    dir = check = state.settings.lastDir;
+  } else {
+    dir = state.files[0].dir;
+  }
   info.textContent = t('willSave', { name, dir });
+  // Never show a folder that is not reachable: the app will ask instead.
+  if (check && !(await invoke('is_dir', { path: check }).catch(() => false)) && run === targetInfoRun) {
+    info.textContent = t(mode() === 'fixed' ? 'errFixedMissing' : 'targetMissing', { dir: check });
+  }
 }
 
 // ---------- status line ----------
@@ -232,11 +245,36 @@ async function targetFolder(first) {
     }
     return state.settings.fixedDir;
   }
-  if (mode() === 'last' && state.settings.lastDir
-      && (await invoke('is_dir', { path: state.settings.lastDir }))) {
-    return state.settings.lastDir;
+  if (mode() === 'last' && state.settings.lastDir) {
+    if (await invoke('is_dir', { path: state.settings.lastDir })) return state.settings.lastDir;
+    // The last folder is not reachable (e.g. a network drive or USB stick).
+    // Never fall back to another folder silently: ask instead.
+    showStatus('warn', t('targetMissing', { dir: state.settings.lastDir }));
+    return pickFolder(first.dir);
   }
+  // "Folder of the first file", or "last used folder" before anything was saved.
   return first.dir;
+}
+
+/** Above this total size the app asks before combining. */
+const LARGE_TOTAL_BYTES = 500 * 1024 * 1024;
+
+/** Asks before combining very large files. Returns false if the user cancelled. */
+async function confirmLargeFiles(files) {
+  let sizes;
+  try {
+    sizes = await invoke('file_sizes', { paths: files.map((f) => f.path) });
+  } catch {
+    return true; // sizes unknown: reading the files will report problems
+  }
+  const total = sizes.reduce((a, b) => a + b, 0);
+  if (total <= LARGE_TOTAL_BYTES) return true;
+  return TAURI.dialog.ask(t('largeText', { size: Math.round(total / 1024 / 1024) }), {
+    title: t('largeTitle'),
+    kind: 'warning',
+    okLabel: t('combine'),
+    cancelLabel: t('cancel'),
+  });
 }
 
 class UserError extends Error {}
@@ -255,6 +293,7 @@ async function combine({ chooseFolder = false } = {}) {
     return;
   }
   if (!dir) return;
+  if (!(await confirmLargeFiles(files))) return;
 
   setBusy(true);
   showStatus('info', t('working'));
@@ -265,6 +304,7 @@ async function combine({ chooseFolder = false } = {}) {
       try {
         buffer = await invoke('read_file', { path: file.path });
       } catch (err) {
+        if (err === 'not_pdf') throw new UserError(t('errInvalid', { file: file.name }));
         throw new UserError(t('errRead', { file: file.name, detail: err }));
       }
       items.push({ name: file.name, bytes: new Uint8Array(buffer) });

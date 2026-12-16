@@ -13,10 +13,43 @@ use tauri::{AppHandle, Manager};
 
 const SETTINGS_FILE: &str = "settings.json";
 
-/// Reads a file and returns its bytes to the user interface.
+/// Error code for "this is not a PDF file"; the user interface shows a translated message.
+const NOT_PDF: &str = "not_pdf";
+
+/// True if the data looks like a PDF: "%PDF-" within the first 1024 bytes
+/// (the PDF standard allows a few bytes before it).
+fn looks_like_pdf(bytes: &[u8]) -> bool {
+    bytes[..bytes.len().min(1024)].windows(5).any(|w| w == b"%PDF-")
+}
+
+fn has_pdf_extension(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+}
+
+/// Reads a PDF file and returns its bytes to the user interface.
+/// Only regular files ending in ".pdf" whose content is a PDF are read.
 #[tauri::command]
 fn read_file(path: String) -> Result<Response, String> {
-    fs::read(&path).map(Response::new).map_err(|e| e.to_string())
+    let path = Path::new(&path);
+    if !has_pdf_extension(path) || !path.is_file() {
+        return Err(NOT_PDF.into());
+    }
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    if !looks_like_pdf(&bytes) {
+        return Err(NOT_PDF.into());
+    }
+    Ok(Response::new(bytes))
+}
+
+/// Sizes of the given files in bytes (0 if unknown), to warn before very large jobs.
+#[tauri::command]
+fn file_sizes(paths: Vec<String>) -> Vec<u64> {
+    paths
+        .iter()
+        .map(|p| fs::metadata(p).map(|m| m.len()).unwrap_or(0))
+        .collect()
 }
 
 /// True if the path exists and is a folder.
@@ -57,6 +90,9 @@ fn save_pdf(request: Request<'_>) -> Result<String, String> {
 }
 
 fn write_unique(dir: &Path, name: &str, bytes: &[u8]) -> Result<PathBuf, String> {
+    if !looks_like_pdf(bytes) {
+        return Err("only PDF data can be saved".into());
+    }
     if !dir.is_dir() {
         return Err(format!("folder not found: {}", dir.display()));
     }
@@ -124,6 +160,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             read_file,
+            file_sizes,
             is_dir,
             system_locale,
             save_pdf,
@@ -142,20 +179,40 @@ mod tests {
     fn never_overwrites_existing_files() {
         let dir = std::env::temp_dir().join(format!("pdf-kombi-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        let a = write_unique(&dir, "Rechnung_kombiniert", b"one").unwrap();
-        let b = write_unique(&dir, "Rechnung_kombiniert", b"two").unwrap();
+        let a = write_unique(&dir, "Rechnung_kombiniert", b"%PDF-one").unwrap();
+        let b = write_unique(&dir, "Rechnung_kombiniert", b"%PDF-two").unwrap();
         assert_eq!(a.file_name().unwrap(), "Rechnung_kombiniert.pdf");
         assert_eq!(b.file_name().unwrap(), "Rechnung_kombiniert (2).pdf");
-        assert_eq!(fs::read(&a).unwrap(), b"one");
-        assert_eq!(fs::read(&b).unwrap(), b"two");
+        assert_eq!(fs::read(&a).unwrap(), b"%PDF-one");
+        assert_eq!(fs::read(&b).unwrap(), b"%PDF-two");
         fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn rejects_bad_names_and_missing_folders() {
         let dir = std::env::temp_dir();
-        assert!(write_unique(&dir, "../evil", b"x").is_err());
-        assert!(write_unique(&dir, "", b"x").is_err());
-        assert!(write_unique(&dir.join("does-not-exist-pdf-kombi"), "a", b"x").is_err());
+        assert!(write_unique(&dir, "../evil", b"%PDF-x").is_err());
+        assert!(write_unique(&dir, "", b"%PDF-x").is_err());
+        assert!(write_unique(&dir.join("does-not-exist-pdf-kombi"), "a", b"%PDF-x").is_err());
+        assert!(write_unique(&dir, "no-pdf-data", b"hello").is_err());
+    }
+
+    #[test]
+    fn reads_only_pdf_files() {
+        let dir = std::env::temp_dir().join(format!("pdf-kombi-read-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let pdf = dir.join("a.PDF");
+        let fake = dir.join("fake.pdf");
+        let txt = dir.join("secret.txt");
+        fs::write(&pdf, b"%PDF-1.7 data").unwrap();
+        fs::write(&fake, b"not a pdf").unwrap();
+        fs::write(&txt, b"%PDF-1.7 but wrong extension").unwrap();
+        let s = |p: &Path| p.to_string_lossy().into_owned();
+        assert!(read_file(s(&pdf)).is_ok());
+        assert_eq!(read_file(s(&fake)).err().as_deref(), Some(NOT_PDF));
+        assert_eq!(read_file(s(&txt)).err().as_deref(), Some(NOT_PDF));
+        assert_eq!(read_file(s(&dir)).err().as_deref(), Some(NOT_PDF));
+        assert_eq!(file_sizes(vec![s(&pdf), s(&dir.join("missing.pdf"))]), vec![13, 0]);
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

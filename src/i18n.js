@@ -43,6 +43,10 @@ export const TEXTS = {
     errSave: 'Die Datei konnte nicht gespeichert werden: {detail}',
     errFixedMissing: 'Der eingestellte Speicherordner wurde nicht gefunden. Bitte in den Einstellungen einen anderen Ordner wählen.',
     chooseFolderTitle: 'Ordner zum Speichern wählen',
+    targetMissing: 'Der zuletzt verwendete Ordner „{dir}“ ist nicht erreichbar. Beim Kombinieren fragt die App, wohin gespeichert werden soll.',
+    largeTitle: 'Sehr große Dateien',
+    largeText: 'Die ausgewählten PDFs sind zusammen etwa {size} MB groß. Das Kombinieren kann eine Weile dauern und viel Arbeitsspeicher brauchen. Trotzdem kombinieren?',
+    cancel: 'Abbrechen',
 
     dirSource: 'dem Ordner der ersten Datei',
     dirFixed: 'dem festen Ordner',
@@ -76,7 +80,9 @@ export const TEXTS = {
       im Ordner der ersten Datei, immer im selben Ordner oder im zuletzt verwendeten Ordner.
       Vorhandene Dateien werden nie überschrieben – stattdessen wird z.&nbsp;B.
       „Rechnung_kombiniert (2).pdf“ angelegt. Die Seiten werden unverändert übernommen:
-      Text bleibt durchsuchbar, die Qualität bleibt gleich.</p>
+      Text bleibt durchsuchbar, die Qualität bleibt gleich. Inhalte der Seiten (z.&nbsp;B. Links
+      oder Formularfelder) werden dabei ebenfalls übernommen – PDF-Kombi ist kein Werkzeug,
+      um verdächtige PDFs zu bereinigen.</p>
 
       <h3>Datenschutz</h3>
       <ul>
@@ -87,6 +93,9 @@ export const TEXTS = {
         automatischen Updates. Eine Sicherheitsrichtlinie in der App (Content Security Policy)
         verhindert zusätzlich technisch, dass die App Verbindungen ins Internet aufbaut.
         Nur wenn du selbst auf einen Link wie den unten klickst, öffnet sich dein Browser.</li>
+        <li><strong>Nur PDF-Dateien.</strong> Die App liest ausschließlich die PDF-Dateien,
+        die du hineinziehst oder auswählst, und legt nur neue PDF-Dateien an.
+        Bestehende Dateien werden nie verändert oder überschrieben.</li>
         <li><strong>Gespeichert wird nur das Nötigste – und nur lokal:</strong> deine
         Einstellungen (Sprache, Zusatz, Speicherort und der zuletzt verwendete Ordner)
         in einer kleinen Datei auf diesem Computer. Die Inhalte der PDFs werden nirgends
@@ -147,6 +156,10 @@ export const TEXTS = {
     errSave: 'The file could not be saved: {detail}',
     errFixedMissing: 'The chosen save folder was not found. Please choose another folder in the settings.',
     chooseFolderTitle: 'Choose a folder to save to',
+    targetMissing: 'The last used folder “{dir}” is not reachable. When you combine, the app will ask where to save.',
+    largeTitle: 'Very large files',
+    largeText: 'The selected PDFs add up to about {size} MB. Combining them may take a while and use a lot of memory. Combine anyway?',
+    cancel: 'Cancel',
 
     dirSource: 'the folder of the first file',
     dirFixed: 'the fixed folder',
@@ -179,7 +192,9 @@ export const TEXTS = {
       (default: “_combined”). Where it is saved is up to you in the settings:
       the folder of the first file, always the same folder, or the last used folder.
       Existing files are never overwritten – instead, e.g. “Invoice_combined (2).pdf”
-      is created. Pages are copied unchanged: text stays searchable and quality stays the same.</p>
+      is created. Pages are copied unchanged: text stays searchable and quality stays the same.
+      Page contents (e.g. links or form fields) are copied as well – PDF-Kombi is not a tool for
+      cleaning up suspicious PDFs.</p>
 
       <h3>Privacy</h3>
       <ul>
@@ -190,6 +205,8 @@ export const TEXTS = {
         In addition, a security policy inside the app (Content Security Policy) technically
         prevents the app from connecting to the internet. Your browser only opens if you
         click a link such as the one below yourself.</li>
+        <li><strong>PDF files only.</strong> The app only reads the PDF files you drag in or
+        choose, and only creates new PDF files. Existing files are never changed or overwritten.</li>
         <li><strong>Only the bare minimum is stored – and only locally:</strong> your settings
         (language, suffix, save location and the last used folder) in a small file on this
         computer. The contents of the PDFs are never cached anywhere.</li>

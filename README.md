@@ -43,8 +43,12 @@ Mal. Das ist nur einmal nötig und hat nichts mit dem Datenschutz der App zu tun
   3. PDF-Kombi erneut öffnen und in der Rückfrage **Dennoch öffnen** wählen.
 
   Danach startet die App ganz normal per Doppelklick.
-  Alternativ geht die Freigabe im Terminal mit einem Befehl:
-  `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
+
+**Download prüfen (optional):** Zu jeder Datei gibt es unter
+[Releases](https://github.com/MZMuc/PDF-Kombi/releases/latest) eine Prüfsumme (`.sha256`).
+Damit lässt sich kontrollieren, dass die Datei unverändert von hier stammt:
+Windows (PowerShell) `Get-FileHash PDF-Kombi-Windows-Setup.exe` · Mac (Terminal) `shasum -a 256 PDF-Kombi-Mac.dmg`.
+Die angezeigte Zahl muss mit der in der `.sha256`-Datei übereinstimmen.
 
 ## So funktioniert es
 
@@ -124,7 +128,8 @@ no internet connection.
   click *Done* in the “not opened” message; (2) go to *System Settings → Privacy & Security*, scroll down to
   *Security* and click *Open Anyway* next to the PDF-Kombi message, confirm with your password;
   (3) open the app again and choose *Open Anyway*. After that it starts normally.
-  Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
+- **Verify the download (optional):** each file has a SHA-256 checksum (`.sha256`) on the
+  [Releases](https://github.com/MZMuc/PDF-Kombi/releases/latest) page.
 - **Naming:** the new file is named after the first file in the list plus a suffix
   (default `_combined` in English, `_kombiniert` in German). Existing files are never overwritten.
 - **Settings:** suffix, save location (folder of the first file / always the same folder /

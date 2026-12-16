@@ -1,6 +1,6 @@
 [package]
 name = "pdf-kombi"
-version = "0.1.0"
+version = "0.1.1"
 description = "PDF-Dateien lokal kombinieren"
 authors = ["JFF – Institut für Medienpädagogik in Forschung und Praxis"]
 license = "MIT"
