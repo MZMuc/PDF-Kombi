@@ -1,7 +1,7 @@
 {
   "name": "pdf-kombi",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "PDF-Dateien lokal und datenschutzfreundlich zu einer Datei kombinieren.",
   "license": "MIT",
   "type": "module",

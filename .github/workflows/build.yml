@@ -54,7 +54,11 @@ jobs:
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: 'PDF-Kombi __VERSION__'
           releaseDraft: false
+          # Versions 0.x are test versions: marked as "Pre-release" on GitHub.
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
           releaseBody: |
+            ${{ startsWith(github.ref_name, 'v0.') && '⚠️ Testversion / test version – Rückmeldungen willkommen, feedback welcome.' || '' }}
+
             **Download / Herunterladen** (unter „Assets“):
             - Windows: `PDF-Kombi_…_x64-setup.exe`
             - macOS (Apple Silicon + Intel): `PDF-Kombi_…_universal.dmg`

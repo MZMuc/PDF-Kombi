@@ -6,6 +6,8 @@ PDF-Kombi fügt mehrere PDF-Dateien zu einer Datei zusammen – einfach hineinzi
 auf **Kombinieren** klicken, fertig. Für Windows und macOS.
 Alles passiert auf dem eigenen Computer: kein Upload, keine Cloud, keine Internetverbindung.
 
+> **Status:** Testversion (0.x). Rückmeldungen sind willkommen.
+
 ![PDF-Kombi](assets/screenshot.png)
 
 ## Herunterladen und installieren
@@ -87,7 +89,7 @@ npm run build    # Installer für das eigene System bauen
 ```
 
 **Neue Version veröffentlichen:** Version in `package.json`, `src-tauri/tauri.conf.json` und
-`src-tauri/Cargo.toml` erhöhen, dann ein Tag wie `v1.0.1` pushen. GitHub Actions baut die
+`src-tauri/Cargo.toml` erhöhen, dann ein Tag wie `v0.1.1` pushen. GitHub Actions baut die
 Installer und veröffentlicht sie direkt unter *Releases*. Bei normalen Änderungen laufen nur
 die schnellen Tests; die Installer werden nicht jedes Mal neu gebaut (spart Energie).
 
