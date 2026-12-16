@@ -16,8 +16,19 @@ Die Installationsdateien gibt es unter [**Releases**](https://github.com/MZMuc/P
 - **Windows:** `PDF-Kombi_…_x64-setup.exe` starten. Es sind keine Administratorrechte nötig.
   Erscheint „Der Computer wurde durch Windows geschützt“, auf **Weitere Informationen → Trotzdem ausführen** klicken.
 - **macOS:** `PDF-Kombi_…_universal.dmg` öffnen und PDF-Kombi in den Ordner *Programme* ziehen
-  (läuft auf Apple-Silicon- und Intel-Macs). Beim ersten Start meldet macOS, dass der Entwickler
-  nicht verifiziert ist: Dann **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** wählen.
+  (läuft auf Apple-Silicon- und Intel-Macs). Beim **ersten Start** blockiert macOS die App.
+  So gibst du sie einmalig frei:
+  1. Im Ordner *Programme* mit der rechten Maustaste auf PDF-Kombi klicken → **Öffnen**.
+     Es erscheint die Meldung *„PDF-Kombi.app“ nicht geöffnet*. Dort auf **Fertig** klicken
+     (nicht „In den Papierkorb legen“).
+  2. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten zum Abschnitt
+     *Sicherheit* scrollen und bei *„PDF-Kombi.app“ wurde blockiert* auf **Dennoch öffnen** klicken.
+     Mit Passwort oder Touch ID bestätigen.
+  3. PDF-Kombi erneut öffnen und in der Rückfrage **Dennoch öffnen** wählen.
+
+  Danach startet die App ganz normal per Doppelklick.
+  Alternativ geht die Freigabe im Terminal mit einem Befehl:
+  `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
 
 Diese Warnungen erscheinen, weil die App (noch) nicht kostenpflichtig signiert ist.
 Sie haben nichts mit dem Datenschutz der App zu tun.
@@ -91,8 +102,12 @@ no internet connection.
 
 - **Download:** see [Releases](https://github.com/MZMuc/PDF-Kombi/releases).
   Windows: run the `…_x64-setup.exe` (if SmartScreen appears: *More info → Run anyway*).
-  macOS: open the `…_universal.dmg`, drag the app into *Applications*; on first launch use
-  *System Settings → Privacy & Security → Open Anyway*.
+  macOS: open the `…_universal.dmg` and drag the app into *Applications*. macOS blocks it on
+  first launch. To allow it once: (1) right-click the app → *Open*, then click *Done* in the
+  “not opened” message; (2) go to *System Settings → Privacy & Security*, scroll down to
+  *Security* and click *Open Anyway* next to the PDF-Kombi message, confirm with your password;
+  (3) open the app again and choose *Open Anyway*. After that it starts normally.
+  Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
 - **Naming:** the new file is named after the first file in the list plus a suffix
   (default `_combined` in English, `_kombiniert` in German). Existing files are never overwritten.
 - **Settings:** suffix, save location (folder of the first file / always the same folder /
