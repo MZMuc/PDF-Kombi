@@ -10,11 +10,19 @@ Alles passiert auf dem eigenen Computer: kein Upload, keine Cloud, keine Interne
 
 ## Herunterladen und installieren
 
-Die Installationsdateien gibt es unter [**Releases**](https://github.com/MZMuc/PDF-Kombi/releases)
-(bzw. unter *Actions* → letzter Lauf → *Artifacts*).
+Die Installationsdateien gibt es unter [**Releases**](https://github.com/MZMuc/PDF-Kombi/releases/latest)
+– bei der neuesten Version unter *Assets* direkt herunterladen (kein ZIP).
 
-- **Windows:** `PDF-Kombi_…_x64-setup.exe` starten. Es sind keine Administratorrechte nötig.
-  Erscheint „Der Computer wurde durch Windows geschützt“, auf **Weitere Informationen → Trotzdem ausführen** klicken.
+Die App ist (noch) nicht kostenpflichtig signiert. Deshalb warnen Windows und macOS beim ersten
+Mal. Das ist nur einmal nötig und hat nichts mit dem Datenschutz der App zu tun.
+
+- **Windows:** `PDF-Kombi_…_x64-setup.exe` herunterladen.
+  1. Meldet der Browser (z. B. Edge) *„… wird nicht häufig heruntergeladen“*: auf **…** (drei Punkte)
+     → **Beibehalten** klicken, im nächsten Fenster **Mehr anzeigen → Trotzdem beibehalten**.
+  2. Die Datei starten. Erscheint *„Der Computer wurde durch Windows geschützt“*:
+     auf **Weitere Informationen** klicken, dann auf **Trotzdem ausführen**.
+  3. Den Installer durchklicken. Es sind keine Administratorrechte nötig.
+     PDF-Kombi steht danach im Startmenü und startet ab dann ohne Warnung.
 - **macOS:** `PDF-Kombi_…_universal.dmg` öffnen und PDF-Kombi in den Ordner *Programme* ziehen
   (läuft auf Apple-Silicon- und Intel-Macs). Beim **ersten Start** blockiert macOS die App.
   So gibst du sie einmalig frei:
@@ -29,9 +37,6 @@ Die Installationsdateien gibt es unter [**Releases**](https://github.com/MZMuc/P
   Danach startet die App ganz normal per Doppelklick.
   Alternativ geht die Freigabe im Terminal mit einem Befehl:
   `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
-
-Diese Warnungen erscheinen, weil die App (noch) nicht kostenpflichtig signiert ist.
-Sie haben nichts mit dem Datenschutz der App zu tun.
 
 ## So funktioniert es
 
@@ -70,7 +75,7 @@ Aufbau: [Tauri 2](https://tauri.app) (schlanke Desktop-Hülle, Rust) + HTML/JS-O
 | `src/` | Oberfläche (`index.html`, `app.js`, `styles.css`), Texte DE/EN (`i18n.js`), PDF-Logik (`core.js`) |
 | `src-tauri/` | Rust-Teil: Dateien lesen/schreiben, Einstellungen, Fensterkonfiguration |
 | `tests/` | Tests der PDF-Logik (`npm test`) |
-| `.github/workflows/build.yml` | Baut die Installer für Windows und macOS |
+| `.github/workflows/` | `test.yml`: schnelle Tests bei jeder Änderung · `build.yml`: baut und veröffentlicht die Installer bei einem Versions-Tag |
 
 Voraussetzungen: Node.js 20+, Rust (stable) und die [Tauri-Voraussetzungen](https://tauri.app/start/prerequisites/).
 
@@ -83,7 +88,8 @@ npm run build    # Installer für das eigene System bauen
 
 **Neue Version veröffentlichen:** Version in `package.json`, `src-tauri/tauri.conf.json` und
 `src-tauri/Cargo.toml` erhöhen, dann ein Tag wie `v1.0.1` pushen. GitHub Actions baut die
-Installer und legt einen Release-Entwurf an, der unter *Releases* veröffentlicht werden kann.
+Installer und veröffentlicht sie direkt unter *Releases*. Bei normalen Änderungen laufen nur
+die schnellen Tests; die Installer werden nicht jedes Mal neu gebaut (spart Energie).
 
 ## Lizenz
 
@@ -100,8 +106,11 @@ PDF-Kombi combines several PDF files into one – drag them in, click **Combine*
 For Windows and macOS. Everything happens on your own computer: no upload, no cloud,
 no internet connection.
 
-- **Download:** see [Releases](https://github.com/MZMuc/PDF-Kombi/releases).
-  Windows: run the `…_x64-setup.exe` (if SmartScreen appears: *More info → Run anyway*).
+- **Download:** see [Releases](https://github.com/MZMuc/PDF-Kombi/releases/latest) → *Assets*.
+  The app is not (yet) signed with a paid certificate, so Windows and macOS warn the first time.
+  Windows: download the `…_x64-setup.exe`; if the browser says it is not commonly downloaded,
+  choose *… → Keep → Show more → Keep anyway*. Run it; if *Windows protected your PC* appears,
+  click *More info → Run anyway*. No admin rights needed.
   macOS: open the `…_universal.dmg` and drag the app into *Applications*. macOS blocks it on
   first launch. To allow it once: (1) right-click the app → *Open*, then click *Done* in the
   “not opened” message; (2) go to *System Settings → Privacy & Security*, scroll down to

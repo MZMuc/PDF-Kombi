@@ -1,0 +1,21 @@
+# Quick check on every change to main: runs the tests on a small Linux machine (about 1 minute).
+# The installers for Windows and macOS are only built for a new version (see build.yml).
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'assets/**', 'LICENSE']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
