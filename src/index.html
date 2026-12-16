@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF-Kombi</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><span class="logo" aria-hidden="true"></span>PDF-Kombi</h1>
+    <div class="topbar-actions">
+      <button type="button" id="btn-lang" class="link-btn"></button>
+      <button type="button" id="btn-about" class="icon-btn" data-i18n-title="about" data-i18n-aria="about">i</button>
+      <button type="button" id="btn-settings" class="icon-btn" data-i18n-title="settings" data-i18n-aria="settings">⚙</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="dropzone" class="dropzone">
+      <div class="drop-icon" aria-hidden="true"></div>
+      <p class="drop-title" data-i18n="dropTitle"></p>
+      <p class="drop-or"><span data-i18n="dropOr"></span>
+        <button type="button" id="btn-choose" class="secondary" data-i18n="chooseFiles"></button>
+      </p>
+      <p class="privacy-note" data-i18n="privacyNote"></p>
+    </section>
+
+    <section id="list-section" hidden>
+      <div class="list-head">
+        <h2 data-i18n="listTitle"></h2>
+        <span class="hint" data-i18n="listHint"></span>
+      </div>
+      <ol id="file-list" class="file-list"></ol>
+    </section>
+
+    <p id="target-info" class="target-info"></p>
+
+    <div class="actions">
+      <button type="button" id="btn-combine" class="primary" data-i18n="combine" disabled></button>
+      <button type="button" id="btn-saveas" class="secondary" data-i18n="saveAs" disabled></button>
+      <button type="button" id="btn-clear" class="text-btn" data-i18n="clear" disabled></button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <!-- Settings -->
+  <div id="settings-view" class="overlay" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="panel-head">
+        <h2 id="settings-title" data-i18n="settings"></h2>
+        <button type="button" class="icon-btn close" data-close data-i18n-aria="close">✕</button>
+      </div>
+
+      <fieldset>
+        <legend data-i18n="setLanguage"></legend>
+        <label class="radio"><input type="radio" name="lang" value="de"> Deutsch</label>
+        <label class="radio"><input type="radio" name="lang" value="en"> English</label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="setSuffix"></legend>
+        <div class="suffix-row">
+          <input type="text" id="suffix" maxlength="60" spellcheck="false" autocomplete="off">
+          <button type="button" id="btn-suffix-reset" class="text-btn" data-i18n="setSuffixReset"></button>
+        </div>
+        <p class="help" data-i18n="setSuffixHelp"></p>
+        <p class="help example" id="suffix-example"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="setFolder"></legend>
+        <label class="radio">
+          <input type="radio" name="mode" value="source">
+          <span><span data-i18n="modeSource"></span><small data-i18n="modeSourceHelp"></small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="mode" value="fixed">
+          <span><span data-i18n="modeFixed"></span><small data-i18n="modeFixedHelp"></small></span>
+        </label>
+        <div class="folder-row" id="fixed-row">
+          <code id="fixed-dir"></code>
+          <button type="button" id="btn-fixed-dir" class="secondary small" data-i18n="chooseFolder"></button>
+        </div>
+        <label class="radio">
+          <input type="radio" name="mode" value="last">
+          <span><span data-i18n="modeLast"></span><small data-i18n="modeLastHelp"></small></span>
+        </label>
+        <div class="folder-row" id="last-row">
+          <code id="last-dir"></code>
+        </div>
+      </fieldset>
+
+      <div class="panel-foot">
+        <button type="button" class="primary" data-close data-i18n="done"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div id="about-view" class="overlay" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="panel-head">
+        <h2 id="about-title" data-i18n="about"></h2>
+        <button type="button" class="icon-btn close" data-close data-i18n-aria="close">✕</button>
+      </div>
+      <div id="about-content" class="about"></div>
+      <p id="about-version" class="small muted"></p>
+      <div class="panel-foot">
+        <button type="button" class="primary" data-close data-i18n="close"></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
