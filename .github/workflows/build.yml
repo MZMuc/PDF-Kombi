@@ -1,16 +1,28 @@
-# Builds the installers for Windows and macOS and publishes them as a release.
-# Start it by pushing a version tag, e.g.:  git tag v1.0.1 && git push origin v1.0.1
-# (or manually under Actions → Build → "Run workflow": then the installers are only
-# attached to the run, without a release).
+# Builds the installers for Windows and macOS and attaches them to a GitHub release
+# under fixed names, so the download links on the main page (README) always point
+# to the newest version:
+#   https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Windows-Setup.exe
+#   https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Mac.dmg
+#
+# Starts when a release / version tag like v0.2.0 is created, or manually under
+# Actions → Build → "Run workflow" (enter the tag of an existing release).
 name: Build
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach the installers to, e.g. v0.1.0'
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   build:
@@ -21,12 +33,17 @@ jobs:
           - platform: windows-latest
             name: windows
             args: ''
-            file: src-tauri/target/release/bundle/nsis/*-setup.exe
+            source: src-tauri/target/release/bundle/nsis/*-setup.exe
+            file: PDF-Kombi-Windows-Setup.exe
           - platform: macos-latest
             name: macos
             args: '--target universal-apple-darwin'
-            file: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            source: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            file: PDF-Kombi-Mac.dmg
     runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
 
@@ -45,32 +62,22 @@ jobs:
 
       - run: npm ci
       - run: npm test
+      - run: npx tauri build ${{ matrix.args }}
 
-      - name: Build app (and publish release for version tags)
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
-          releaseName: 'PDF-Kombi __VERSION__'
-          releaseDraft: false
-          # Versions 0.x are test versions: marked as "Pre-release" on GitHub.
-          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
-          releaseBody: |
-            ${{ startsWith(github.ref_name, 'v0.') && '⚠️ Testversion / test version – Rückmeldungen willkommen, feedback welcome.' || '' }}
+      - name: Give the installer a fixed name
+        run: mkdir dist && cp ${{ matrix.source }} "dist/${{ matrix.file }}" && ls -la dist
 
-            **Download / Herunterladen** (unter „Assets“):
-            - Windows: `PDF-Kombi_…_x64-setup.exe`
-            - macOS (Apple Silicon + Intel): `PDF-Kombi_…_universal.dmg`
+      - name: Attach to the release
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "PDF-Kombi ${TAG#v}" \
+              --notes "Download: siehe https://github.com/MZMuc/PDF-Kombi#download" || true
+          # Not a pre-release, so that the ".../releases/latest/download/..." links find it.
+          gh release edit "$TAG" --prerelease=false --latest
+          gh release upload "$TAG" "dist/${{ matrix.file }}" --clobber
 
-            Beim ersten Start warnen Windows und macOS, weil die App nicht kostenpflichtig signiert ist.
-            So geht es trotzdem: [Anleitung](https://github.com/MZMuc/PDF-Kombi#herunterladen-und-installieren) ·
-            [Instructions (English)](https://github.com/MZMuc/PDF-Kombi#english)
-          args: ${{ matrix.args }}
-
-      # The installer as a single file (not zipped) on the run page.
+      # Also on the run page, as a single file (not zipped).
       - uses: actions/upload-artifact@v7
         with:
-          path: ${{ matrix.file }}
+          path: dist/${{ matrix.file }}
           archive: false
-          if-no-files-found: error

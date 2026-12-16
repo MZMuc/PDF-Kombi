@@ -8,24 +8,30 @@ Alles passiert auf dem eigenen Computer: kein Upload, keine Cloud, keine Interne
 
 > **Status:** Testversion (0.x). Rückmeldungen sind willkommen.
 
+## Download
+
+| | |
+|---|---|
+| **Windows** 10 / 11 | ⬇️ [**PDF-Kombi-Windows-Setup.exe**](https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Windows-Setup.exe) |
+| **Mac** (Apple Silicon und Intel) | ⬇️ [**PDF-Kombi-Mac.dmg**](https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Mac.dmg) |
+
+Die Links laden immer die neueste Version. Ältere Versionen: [Releases](https://github.com/MZMuc/PDF-Kombi/releases).
+
 ![PDF-Kombi](assets/screenshot.png)
 
-## Herunterladen und installieren
-
-Die Installationsdateien gibt es unter [**Releases**](https://github.com/MZMuc/PDF-Kombi/releases/latest)
-– bei der neuesten Version unter *Assets* direkt herunterladen (kein ZIP).
+## Installieren
 
 Die App ist (noch) nicht kostenpflichtig signiert. Deshalb warnen Windows und macOS beim ersten
 Mal. Das ist nur einmal nötig und hat nichts mit dem Datenschutz der App zu tun.
 
-- **Windows:** `PDF-Kombi_…_x64-setup.exe` herunterladen.
+- **Windows:** `PDF-Kombi-Windows-Setup.exe` herunterladen.
   1. Meldet der Browser (z. B. Edge) *„… wird nicht häufig heruntergeladen“*: auf **…** (drei Punkte)
      → **Beibehalten** klicken, im nächsten Fenster **Mehr anzeigen → Trotzdem beibehalten**.
   2. Die Datei starten. Erscheint *„Der Computer wurde durch Windows geschützt“*:
      auf **Weitere Informationen** klicken, dann auf **Trotzdem ausführen**.
   3. Den Installer durchklicken. Es sind keine Administratorrechte nötig.
      PDF-Kombi steht danach im Startmenü und startet ab dann ohne Warnung.
-- **macOS:** `PDF-Kombi_…_universal.dmg` öffnen und PDF-Kombi in den Ordner *Programme* ziehen
+- **macOS:** `PDF-Kombi-Mac.dmg` öffnen und PDF-Kombi in den Ordner *Programme* ziehen
   (läuft auf Apple-Silicon- und Intel-Macs). Beim **ersten Start** blockiert macOS die App.
   So gibst du sie einmalig frei:
   1. Im Ordner *Programme* mit der rechten Maustaste auf PDF-Kombi klicken → **Öffnen**.
@@ -90,7 +96,8 @@ npm run build    # Installer für das eigene System bauen
 
 **Neue Version veröffentlichen:** Version in `package.json`, `src-tauri/tauri.conf.json` und
 `src-tauri/Cargo.toml` erhöhen, dann ein Tag wie `v0.1.1` pushen. GitHub Actions baut die
-Installer und veröffentlicht sie direkt unter *Releases*. Bei normalen Änderungen laufen nur
+Installer und hängt sie unter festen Namen an das Release – die Download-Links oben zeigen
+dann automatisch auf die neue Version. (Alternativ auf GitHub ein Release mit neuem Tag anlegen.) Bei normalen Änderungen laufen nur
 die schnellen Tests; die Installer werden nicht jedes Mal neu gebaut (spart Energie).
 
 ## Lizenz
@@ -108,14 +115,13 @@ PDF-Kombi combines several PDF files into one – drag them in, click **Combine*
 For Windows and macOS. Everything happens on your own computer: no upload, no cloud,
 no internet connection.
 
-- **Download:** see [Releases](https://github.com/MZMuc/PDF-Kombi/releases/latest) → *Assets*.
-  The app is not (yet) signed with a paid certificate, so Windows and macOS warn the first time.
-  Windows: download the `…_x64-setup.exe`; if the browser says it is not commonly downloaded,
-  choose *… → Keep → Show more → Keep anyway*. Run it; if *Windows protected your PC* appears,
-  click *More info → Run anyway*. No admin rights needed.
-  macOS: open the `…_universal.dmg` and drag the app into *Applications*. macOS blocks it on
-  first launch. To allow it once: (1) right-click the app → *Open*, then click *Done* in the
-  “not opened” message; (2) go to *System Settings → Privacy & Security*, scroll down to
+- **Download:** [Windows (PDF-Kombi-Windows-Setup.exe)](https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Windows-Setup.exe) ·
+  [Mac (PDF-Kombi-Mac.dmg)](https://github.com/MZMuc/PDF-Kombi/releases/latest/download/PDF-Kombi-Mac.dmg)
+- **First start:** the app is not (yet) signed with a paid certificate, so Windows and macOS warn once.
+  Windows: if the browser says the file is not commonly downloaded, choose *… → Keep → Show more → Keep anyway*;
+  if *Windows protected your PC* appears, click *More info → Run anyway*. No admin rights needed.
+  macOS: open the `.dmg` and drag the app into *Applications*. Then (1) right-click the app → *Open*,
+  click *Done* in the “not opened” message; (2) go to *System Settings → Privacy & Security*, scroll down to
   *Security* and click *Open Anyway* next to the PDF-Kombi message, confirm with your password;
   (3) open the app again and choose *Open Anyway*. After that it starts normally.
   Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/PDF-Kombi.app`
